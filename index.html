@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Uke-Trainer</title>
-<meta name="claude:search" content="Interaktiver Ukulele-Kurs für Anfänger mit Stimmgerät, einem Lehrer, der Schritt für Schritt durch 27 Lektionen führt, mit bekannten Melodien und Akkordfolgen von Popsongs, mit Erklärkarten, Noten, Tabulatur und Griffbildern. Der Trainer spielt eine Zeile vor, hört über das Mikrofon zu und sagt, welcher Ton falsch war. Gelbe Seite mit türkiser Ukulele, für Handy und iPad. Musik lernen, Ukulele-App, Tuner.">
+<meta name="claude:search" content="Interaktiver Ukulele-Kurs für Anfänger mit Stimmgerät, einem Lehrer, der Schritt für Schritt durch 45 Lektionen führt, mit Liederbuch,, mit bekannten Melodien und Akkordfolgen von Popsongs, mit Erklärkarten, Noten, Tabulatur und Griffbildern. Der Trainer spielt eine Zeile vor, hört über das Mikrofon zu und sagt, welcher Ton falsch war. Gelbe Seite mit türkiser Ukulele, für Handy und iPad. Musik lernen, Ukulele-App, Tuner.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -58,9 +58,9 @@ input[type=range]{flex:1;accent-color:var(--pink);height:44px}
 .mid{text-align:center}.mid .main{margin-top:14px}
 @media(prefers-reduced-motion:no-preference){.vib{animation:v .07s linear 7 alternate}@keyframes v{from{transform:translateY(-2px)}to{transform:translateY(2px)}}}
 .two{display:flex;flex-wrap:wrap;gap:10px}
-#prog{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:26px}#prog div{font-weight:700}#prog span{display:block;height:14px;border-radius:7px;background:var(--paper);overflow:hidden;margin-bottom:6px}#prog i{display:block;height:100%;background:var(--ok)}#prog small{display:block;font-weight:400;font-size:14px}
-@media(max-width:760px){#prog{grid-template-columns:repeat(3,minmax(0,1fr))}}
-details{margin-top:22px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:4px}details h3{font-size:22px;margin:18px 0 0}details .path{margin-top:8px}
+#prog{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin-top:26px}#prog div{font-weight:700;font-size:15px}#prog span{display:block;height:14px;border-radius:7px;background:var(--paper);overflow:hidden;margin-bottom:6px}#prog i{display:block;height:100%;background:var(--ok)}#prog small{display:block;font-weight:400;font-size:14px}
+@media(max-width:1000px){#prog{grid-template-columns:repeat(4,minmax(0,1fr))}}
+details{margin-top:14px}#prog+details{margin-top:22px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:4px}details h3{font-size:22px;margin:18px 0 0}details .path{margin-top:8px}
 .top{align-items:center}.hi{display:flex;gap:18px;align-items:center;flex:1 1 420px}.hi>span{flex:none}.hi svg{display:block;width:clamp(84px,14vw,130px)}
 .dots{display:flex;gap:6px;margin-bottom:14px}.dots i{height:8px;border-radius:4px;flex:1;background:var(--bg2)}.dots .on{background:var(--pink)}
 #pic{background:var(--paper);border-radius:20px;overflow:hidden;min-height:200px;display:grid;align-content:center;justify-items:stretch}#pic>svg{width:100%;display:block}#pic .uli{height:220px;padding:10px}#pic .grip{border-radius:0}
@@ -78,6 +78,7 @@ details{margin-top:22px}summary{cursor:pointer;font-weight:700;min-height:44px;d
 <div id="home"><svg id="hero" viewBox="0 0 900 340" preserveAspectRatio="xMaxYMid slice" role="img" aria-label="Ukulele, Saiten zum Antippen"></svg>
 <div class="in"><div class="top"><div class="hi"><span id="hu"></span><div><h1 id="hh">Uke-Trainer</h1><p id="ht"></p></div></div><div class="two"><button class="main" id="go">Loslegen</button><button id="tool" style="min-height:56px">Stimmgerät</button></div></div>
 <div id="prog"></div>
+<details id="songs"><summary>Liederbuch: direkt ein Lied aussuchen</summary><div id="book"></div></details>
 <details id="all"><summary>Alle Lektionen ansehen</summary><div id="path"></div></details>
 <p class="small">Der Ton wird nur auf deinem Gerät ausgewertet, nicht aufgenommen und nicht verschickt.</p></div></div>
 
@@ -104,8 +105,8 @@ details{margin-top:22px}summary{cursor:pointer;font-weight:700;min-height:44px;d
 const NAMES=['C','Cis','D','Dis','E','F','Fis','G','Gis','A','B','H'];
 const nm=m=>NAMES[((m%12)+12)%12], hz=m=>440*2**((m-69)/12);
 const OPEN={G:67,C:60,E:64,A:69};
-const CH={C:[0,0,0,3],Am:[2,0,0,0],F:[2,0,1,0],G7:[0,2,1,2],G:[0,2,3,2],Dm:[2,2,1,0]};
-const FING={C:[0,0,0,3],Am:[2,0,0,0],F:[2,0,1,0],G7:[0,2,1,3],G:[0,1,3,2],Dm:[2,3,1,0]};
+const CH={C:[0,0,0,3],Am:[2,0,0,0],F:[2,0,1,0],G7:[0,2,1,2],G:[0,2,3,2],Dm:[2,2,1,0],D:[2,2,2,0]};
+const FING={C:[0,0,0,3],Am:[2,0,0,0],F:[2,0,1,0],G7:[0,2,1,3],G:[0,1,3,2],Dm:[2,3,1,0],D:[1,2,3,0]};
 const chMidi=c=>['G','C','E','A'].map((s,i)=>OPEN[s]+CH[c][i]);
 // YIN: Tonhöhe eines einzelnen Tons
 function yin(b,sr,fmin=150,fmax=1000){
@@ -142,7 +143,7 @@ class Ear{
     if(t-p.t<.1)return null;
     // über rund 90 ms abstimmen: neu dazugekommene Energie gegen reine Tonhöhe
     if(t-p.t<.19){const a=spec(b,sr,4096),inc=m=>Math.max(0,(a[m]||0)-.85*(p.pre[m]||0)),sc=m=>inc(m)+.5*inc(m+12)+.25*inc(m+19);let bm=0,bv=0;
-      for(let m=59;m<=73;m++){const v=sc(m);if(v>bv&&v>=sc(m-1)&&v>=sc(m+1)){bv=v;bm=m}}
+      for(let m=59;m<=75;m++){const v=sc(m);if(v>bv&&v>=sc(m-1)&&v>=sc(m+1)){bv=v;bm=m}}
       const f=yin(b,sr),y=f?Math.round(69+12*Math.log2(f/440)):0;let w=1;
       if(y>58&&y<79&&sc(y)>.3*bv){bm=y;w=2}
       if(bm&&(y||bv>.0004)){p.v=p.v||{};p.v[bm]=(p.v[bm]||0)+w}
@@ -151,7 +152,7 @@ class Ear{
     return{midi:bm,t:p.t}
   }
 }
-const same=(x,n)=>x.ch?n.chord===x.ch:x.midi===72?n.midi===72:n.midi%12===x.midi%12;
+const same=(x,n)=>x.ch?n.chord===x.ch:x.midi>=72?n.midi===x.midi:n.midi%12===x.midi%12;
 // Gespieltes gegen Noten ausrichten
 function align(ex,pl){const n=ex.length,m=pl.length,D=[...Array(n+1)].map((_,i)=>[...Array(m+1)].map((_,j)=>i?j?0:i:j));
   for(let i=1;i<=n;i++)for(let j=1;j<=m;j++)D[i][j]=Math.min(D[i-1][j-1]+(same(ex[i-1],pl[j-1])?0:1),D[i-1][j]+1,D[i][j-1]+1);
@@ -170,8 +171,8 @@ function pluck(m,sr,dur=1.9){const f=hz(m),P=sr/f-.5,N=Math.ceil(P)+2,o=new Floa
   let mx=0;for(const x of o)mx=Math.max(mx,Math.abs(x));const F=sr*.08;
   for(let i=0;i<o.length;i++)o[i]*=.8/mx*Math.min(1,i/60,(o.length-i)/F);return o}
 /*END*/
-const POS={c:['C',0],d:['C',2],e:['E',0],f:['E',1],g:['E',3],a:['A',0],b:['A',1],h:['A',2],k:['A',3],o:['G',0]};
-const KAP=['Ankommen','Erste Töne','Lieder','Akkorde','Welthits','Popsongs'];
+const POS={c:['C',0],d:['C',2],e:['E',0],f:['E',1],g:['E',3],a:['A',0],b:['A',1],h:['A',2],k:['A',3],z:['A',5],o:['G',0]};
+const KAP=['Ankommen','Erste Töne','Lieder','Akkorde','Welthits','Popsongs','Klassiker','Neue Hits'];
 // id bleibt fest: darunter ist der Fortschritt gespeichert. c = Erklärkarten, p = Übungszeilen, k = das kannst du jetzt
 const L=[
  {id:'hallo',kap:0,t:'Deine Ukulele',s:'Teile, Haltung, Saiten',k:['Du kennst die Teile deiner Ukulele.','Du weißt, wie die vier Saiten heißen: G, C, E, A.'],c:[
@@ -248,8 +249,46 @@ const L=[
   {pic:'staff',n:'C Am Dm G',h:'Ein Kreis, zwei Welthits',p:'C, Am, Dm, G läuft in „Birds of a Feather“ von Billie Eilish und in „Last Christmas“ von Wham! im Kreis, hier in einfachen Griffen. Beide Originale liegen in D: Mit Kapodaster im 2. Bund passt es.'}]},
  {id:'pop4',kap:5,t:'Die Moll-Folge',s:'Luis Fonsi, John Legend, The Cranberries',bpm:60,p:['Am Am Am Am F F F F','C C C C G G G G','Am Am F F C C G G','Am Am Am:.5 Am:.5 Am F F F:.5 F:.5 F','C C C:.5 C:.5 C G G G:.5 G:.5 G'],k:['Dieselben vier Akkorde klingen mit Am am Anfang ganz anders.'],c:[
   {pic:'staff',n:'Am F C G',h:'Gleiche Akkorde, andere Stimmung',p:'Fängst du mit Am an, wird es dramatischer. So läuft es bei „Despacito“, „All of Me“ und „Zombie“ von den Cranberries.'}]},
- {id:'pop5',kap:5,t:'Riptide',s:'Der Ukulele-Hit von Vance Joy',bpm:70,p:['Am Am Am Am G G G G','C C C C C C C C','Am Am:.5 Am:.5 Am Am:.5 Am:.5 G G:.5 G:.5 G G:.5 G:.5','C C:.5 C:.5 C C:.5 C:.5 C C:.5 C:.5 C C:.5 C:.5'],k:['Du begleitest einen der bekanntesten Ukulele-Hits.','Das war der ganze Kurs. Jetzt gehört die Bühne dir!'],c:[
-  {pic:'staff',n:'Am G C C',h:'Nur drei Akkorde',p:'Am, G und zweimal C, dieser Kreis trägt Strophe und Refrain. In der Aufnahme sitzt ein Kapodaster im 1. Bund. Fang langsam an, das Original ist deutlich schneller.'}]}];
+ {id:'pop5',kap:5,t:'Riptide',s:'Der Ukulele-Hit von Vance Joy',bpm:70,p:['Am Am Am Am G G G G','C C C C C C C C','Am Am:.5 Am:.5 Am Am:.5 Am:.5 G G:.5 G:.5 G G:.5 G:.5','C C:.5 C:.5 C C:.5 C:.5 C C:.5 C:.5 C C:.5 C:.5'],k:['Du begleitest einen der bekanntesten Ukulele-Hits.','Weiter geht es mit Klassikern und neuen Hits.'],c:[
+  {pic:'staff',n:'Am G C C',h:'Nur drei Akkorde',p:'Am, G und zweimal C, dieser Kreis trägt Strophe und Refrain. In der Aufnahme sitzt ein Kapodaster im 1. Bund. Fang langsam an, das Original ist deutlich schneller.'}]},
+ {id:'summ',kap:6,t:'Summ, summ, summ',s:'Kurz und leicht',bpm:70,p:['g f e:2 d:.5 e:.5 f:.5 d:.5 c:2','e:.5 f:.5 g:.5 e:.5 d:.5 e:.5 f:.5 d:.5','e:.5 f:.5 g:.5 e:.5 d:.5 e:.5 f:.5 d:.5','g f e:2 d:.5 e:.5 f:.5 d:.5 c:2'],k:['Deine Finger laufen bei schnellen Tönen schon sicherer.'],c:[
+  {pic:'staff',n:'e:.5 f:.5 g:.5 e:.5',h:'Aufwärmen für die Finger',p:'Zum Einstieg etwas Leichtes mit flinken Achteln. Die beiden mittleren Zeilen sind gleich.'}]},
+ {id:'kuckuck',kap:6,t:'Kuckuck, Kuckuck',s:'Im Dreiertakt',bpm:85,p:['/3 g e:2 g e:2','/3 d c d c:3','/3 d d e f:2 d','/3 e e f g:2 e','/3 g e:2 g e:2','/3 f e d c:3'],k:['Du fühlst den Dreiertakt: eins, zwei, drei.'],c:[
+  {pic:'staff',n:'/3 g e:2 g e:2',h:'Kurz, lang',p:'Der Kuckuck ruft kurz und dann lang. Zähl immer bis drei: eins ist das G, zwei und drei das E.'}]},
+ {id:'fuchs',kap:6,t:'Fuchs, du hast die Gans gestohlen',s:'Mit Sprung zum hohen C',bpm:75,p:['c d e f g g g g','a f k a g:4','a f k a g:4','g f f f f e e e','e d d e c:4'],k:['Du springst zum hohen C, ohne nachzudenken.'],c:[
+  {pic:'staff',n:'a f k a g:4',h:'Zickzack',p:'In Zeile 2 und 3 geht es von A hinunter zum F und gleich hinauf zum hohen C. Üb diese Zeile ruhig ein paarmal einzeln.'}]},
+ {id:'mond',kap:6,t:'Au clair de la lune',s:'Klassiker aus Frankreich',bpm:75,p:['f f f g a:2 g:2','f a g g f:4','f f f g a:2 g:2','f a g g f:4','g g g g d:2 d:2','g f e d c:4','f f f g a:2 g:2','f a g g f:4'],k:['Du spielst ein Lied, das in Frankreich jedes Kind kennt.'],c:[
+  {pic:'staff',n:'f f f g a:2 g:2',h:'Eine Zeile, dreimal',p:'Die Anfangszeile kommt dreimal vor. Wenn du sie kannst, hast du schon das halbe Lied.'}]},
+ {id:'mac',kap:6,t:'Old MacDonald',s:'Iah iah oh!',bpm:85,p:['f f f c d d c:2','a a g g f:3 c','f f f c d d c:2','a a g g f:3 c:.5 c:.5','f f f c:.5 c:.5 f f f:2','f f f c d d c:2','a a g g f:4'],k:['Damit unterhältst du Kinder jeden Alters.'],c:[
+  {pic:'staff',n:'a a g g f:4',h:'Der Teil mit den Tieren',p:'A, A, G, G, F ist die Stelle, an der alle mitsingen. In Zeile 5 machen zwei schnelle C jeweils den Anlauf.'}]},
+ {id:'susanna',kap:6,t:'Oh! Susanna',s:'Country von 1848',bpm:80,p:['>3 c:.5 d:.5 e g g:1.5 a:.5 g e c:1.5 d:.5','e e d c d:3','>3 c:.5 d:.5 e g g:1.5 a:.5 g e c:1.5 d:.5','e e d d c:4','f:2 f:2 a a:2 a','g g e c d:3','>3 c:.5 d:.5 e g g:1.5 a:.5 g e c:1.5 d:.5','e e d d c:4'],k:['Du spielst einen echten Country-Klassiker.'],c:[
+  {pic:'staff',n:'>3 c:.5 d:.5 e g g:1.5 a:.5',h:'Schwungvoller Anlauf',p:'C und D sind ein schneller Anlauf. Der Punkt am G sorgt für den hüpfenden Rhythmus: lang, kurz.'}]},
+ {id:'brahms',kap:6,t:'Guten Abend, gut’ Nacht',s:'Das Wiegenlied von Brahms',bpm:65,p:['/3 >2 e:.5 e:.5 g:1.5 e:.5 e g:2','/3 >2 e:.5 g:.5 k h:1.5 a:.5 a g','/3 >2 d:.5 e:.5 f d d:.5 e:.5 f:2','/3 >2 d:.5 f:.5 h:.5 a:.5 g h k:2','/3 >2 c:.5 c:.5 k:2 a:.5 f:.5 g:2','/3 >2 e:.5 c:.5 f g a g:2','/3 >2 c:.5 c:.5 k:2 a:.5 f:.5 g:2','/3 >2 e:.5 c:.5 f e d c:2'],k:['Du spielst das bekannteste Schlaflied der Welt.'],c:[
+  {pic:'staff',n:'/3 >2 c:.5 c:.5 k:2 a:.5 f:.5 g:2',h:'Sanft wiegen',p:'Spiel leise und gleichmäßig wie beim Schaukeln. In Zeile 5 und 7 springst du vom tiefen zum hohen C, wie bei Happy Birthday.'}]},
+ {id:'largo',kap:6,t:'Aus der Neuen Welt',s:'Das Largo von Dvořák',bpm:55,p:['e:1.5 g:.5 g:2 e:1.5 d:.5 c:2','d e g:1.5 e:.5 d:4','e:1.5 g:.5 g:2 e:1.5 d:.5 c:2','d e d:1.5 c:.5 c:4','a:1.5 k:.5 k:2 h:1.5 g:.5 a:2','a k h:1.5 g:.5 a:4'],k:['Du spielst eine der schönsten Melodien der Klassik.'],c:[
+  {pic:'staff',n:'e:1.5 g:.5 g:2',h:'Ganz viel Ruhe',p:'Diese Melodie aus der 9. Sinfonie lebt von langen Tönen. Zupf weich mit der Daumenkuppe und lass jeden Ton ausklingen.'}]},
+ {id:'cancan',kap:6,t:'Can-Can',s:'Offenbach, das Tempo-Stück',bpm:60,p:['c:2 d:.5 f:.5 e:.5 d:.5','g g g:.5 a:.5 e:.5 f:.5','d d d:.5 f:.5 e:.5 d:.5','c:.5 k:.5 h:.5 a:.5 g:.5 f:.5 e:.5 d:.5','c:2 d:.5 f:.5 e:.5 d:.5','g g g:.5 a:.5 e:.5 f:.5','d d d:.5 f:.5 e:.5 d:.5','c:.5 g:.5 d:.5 e:.5 c:2'],k:['Du spielst richtig schnelle Läufe.'],c:[
+  {pic:'staff',n:'c:.5 k:.5 h:.5 a:.5 g:.5 f:.5 e:.5 d:.5',h:'Die Treppe hinunter',p:'In Zeile 4 läufst du die ganze Tonleiter abwärts. Fang bei Tempo 40 an und geh erst höher, wenn alles sitzt.'}]},
+ {id:'auld',kap:6,t:'Auld Lang Syne',s:'Das Lied für Silvester',bpm:70,p:['>3 c f:1.5 f:.5 f a g:1.5 f:.5 g a','f:1.5 f:.5 a k z:3','>3 z k:1.5 a:.5 a f g:1.5 f:.5 g a','f:1.5 d:.5 d c f:3','>3 z k:1.5 a:.5 a f g:1.5 f:.5 g z','k:1.5 a:.5 a k z:3','>3 z k:1.5 a:.5 a f g:1.5 f:.5 g a','f:1.5 d:.5 d c f:3'],k:['Du kannst um Mitternacht für alle spielen!','Du kennst das hohe D mit dem kleinen Finger.'],c:[
+  {pic:'neck',x:'z',h:'Neu: das hohe D',p:'Es liegt auf der A-Saite im 5. Bund. Hier kommt zum ersten Mal der kleine Finger dran. Rutsch mit der ganzen Hand ein Stück nach rechts.'},
+  {pic:'staff',n:'>3 c f:1.5 f:.5 f a',h:'Für den Jahreswechsel',p:'In vielen Ländern singt man dieses schottische Lied um Mitternacht. Auf Deutsch heißt es „Nehmt Abschied, Brüder“.'}]},
+ {id:'mraz',kap:7,t:'I’m Yours',s:'Jason Mraz, dazu Train',bpm:70,p:['C C C C G G G G','Am Am Am Am F F F F','C C:.5 C:.5 C C:.5 C:.5 G G:.5 G:.5 G G:.5 G:.5','Am Am:.5 Am:.5 Am Am:.5 Am:.5 F F:.5 F:.5 F F:.5 F:.5'],k:['Du begleitest zwei Gute-Laune-Hits mit vier Akkorden.'],c:[
+  {pic:'staff',n:'C G Am F',h:'Sommer auf vier Saiten',p:'C, G, Am, F, je einen Takt. Damit begleitest du „I’m Yours“ und große Teile von „Hey, Soul Sister“. Spiel locker und lass die Hand durchschwingen.'}]},
+ {id:'letitbe',kap:7,t:'Let It Be',s:'The Beatles',bpm:65,p:['C C G G Am Am F F','C C G G F F C C','C C G G Am Am F F','C C G G F F C C'],k:['Du spielst die Beatles in der Original-Tonart.'],c:[
+  {pic:'staff',n:'C G F C',h:'Zwei Wechsel pro Takt',p:'Jeder Akkord dauert nur zwei Schläge, du wechselst also doppelt so oft. Zeile 2 endet anders: C, G, F und wieder C. Du brauchst keinen Kapodaster.'}]},
+ {id:'drei',kap:7,t:'Twist and Shout',s:'Drei Akkorde, dazu La Bamba',bpm:75,p:['C C F F G G G G','C C F F G G G G','C C:.5 C:.5 F F:.5 F:.5 G G:.5 G:.5 G G:.5 G:.5','C C:.5 C:.5 F F:.5 F:.5 G G:.5 G:.5 G G:.5 G:.5'],k:['Du kannst mit drei Akkorden eine Party begleiten.'],c:[
+  {pic:'staff',n:'C F G G',h:'Rock ’n’ Roll mit drei Akkorden',p:'C, F, G im Kreis trägt „Twist and Shout“ und auch „La Bamba“. Schlag ruhig kräftig, das darf laut sein.'}]},
+ {id:'viva',kap:7,t:'Viva la Vida',s:'Coldplay',bpm:70,p:['F F F F G G G G','C C C C Am Am Am Am','F F G G C C Am Am','F F F:.5 F:.5 F G G G:.5 G:.5 G','C C C:.5 C:.5 C Am Am Am:.5 Am:.5 Am'],k:['Du beginnst eine Akkordfolge mit F, das klingt gleich nach Aufbruch.'],c:[
+  {pic:'staff',n:'F G C Am',h:'Der Kreis fängt woanders an',p:'Dieselben vier Akkorde, aber mit F am Anfang: F, G, C, Am. Das drängt immer weiter nach vorn. Das Original liegt in einer anderen Tonart.'}]},
+ {id:'luft',kap:7,t:'99 Luftballons',s:'Nena',bpm:75,p:['C C C C Dm Dm Dm Dm','F F F F G G G G','C C C:.5 C:.5 C Dm Dm Dm:.5 Dm:.5 Dm','F F F:.5 F:.5 F G G G:.5 G:.5 G'],k:['Du spielst einen deutschen Welthit.'],c:[
+  {pic:'staff',n:'C Dm F G',h:'Neue Deutsche Welle',p:'C, Dm, F, G trägt Strophen und Refrain. Vom Dm zum F nimmst du nur den Ringfinger weg. Mit Kapodaster im 4. Bund passt es zur Aufnahme.'}]},
+ {id:'aufuns',kap:7,t:'Auf uns',s:'Andreas Bourani',bpm:70,p:['C C C C C C C C','Am Am Am Am G G G G','F F F F G G G G','C C C:.5 C:.5 C C C C:.5 C:.5 C','Am Am Am:.5 Am:.5 Am G G G:.5 G:.5 G','F F F:.5 F:.5 F G G G:.5 G:.5 G'],k:['Du begleitest eine Hymne zum Mitsingen.'],c:[
+  {pic:'staff',n:'C C Am G',h:'Strophe und Steigerung',p:'In der Strophe bleibst du lange auf C und gehst dann über Am zu G. Vor dem Refrain wechseln sich F und G ab, da wird es größer. Das ist eine vereinfachte Fassung.'}]},
+ {id:'heaven',kap:7,t:'Knockin’ on Heaven’s Door',s:'Neuer Akkord: D',bpm:60,p:['D D D D','G G D D','G G D D Am Am Am Am','G G D D C C C C','G G D D Am Am Am:.5 Am:.5 Am','G G D D C C C:.5 C:.5 C'],k:['Du kannst sieben Akkorde.','Du spielst Bob Dylan und Guns N’ Roses.'],c:[
+  {pic:'neck',x:'D',h:'D: drei Finger in einer Reihe',p:'Zeige-, Mittel- und Ringfinger stehen dicht nebeneinander im 2. Bund, die A-Saite bleibt frei. Es ist eng, also stell die Finger steil auf.'},
+  {pic:'staff',n:'G D Am Am',h:'Zwei Zeilen reichen',p:'G, D, Am und dann G, D, C, immer im Wechsel, das ganze Lied lang. Ideal für den Abend mit Freunden.'}]},
+ {id:'ophelia',kap:7,t:'The Fate of Ophelia',s:'Taylor Swift, Hit von 2025',bpm:65,p:['Dm Dm Dm Dm Am Am Am Am','C C C C G G G G','Dm Dm Am Am C C G G','Dm Dm Dm:.5 Dm:.5 Dm Am Am Am:.5 Am:.5 Am','C C C:.5 C:.5 C G G G:.5 G:.5 G'],k:['Du begleitest einen aktuellen Welthit.','Das war der ganze Kurs. Jetzt gehört die Bühne dir!'],c:[
+  {pic:'staff',n:'Dm Am C G',h:'Ein neuer Kreis',p:'Dm, Am, C, G beginnt dunkel und hellt sich auf. So läuft die Strophe. Mit Kapodaster im 5. Bund passt es zur Aufnahme. Im Refrain kommt im Original noch ein F dazu.'}]}];
 const parse=s=>{const T=s.split(' '),v=c=>+(T.find(x=>x[0]===c)||'0').slice(1),N=T.filter(x=>x[0]!=='/'&&x[0]!=='>').map(x=>{const[k,b]=x.split(':'),beat=+(b||1);if(CH[k])return{ch:k,b:beat};const[st,fr]=POS[k];return{st,fr,midi:OPEN[st]+fr,b:beat}});N.tk=v('/')||4;N.up=v('>');return N};
 const $=i=>document.getElementById(i),store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('uke.'+k));localStorage.setItem('uke.'+k,JSON.stringify(v))}catch{return null}};
 const done=store('done')||{};
@@ -278,14 +317,14 @@ function say(h,s='',c=''){const m=$('msg');m.className=c;m.innerHTML='<b></b><sp
 
 // Zeichnen
 const Y={A:40,E:90,C:140,G:190},FX=[78,215,344,466,581,690],SO=['A','E','C','G'];
-const FC={1:'#ff7ea5',2:'#ffcf33',3:'#3fd9c4'},FN={1:'Zeigefinger',2:'Mittelfinger',3:'Ringfinger'};
+const FC={1:'#ff7ea5',2:'#ffcf33',3:'#3fd9c4',4:'#ff9d5c'},FN={1:'Zeigefinger',2:'Mittelfinger',3:'Ringfinger',4:'Kleiner Finger'},fg=f=>f>4?4:f;
 function neck(x){let h=`<rect x="70" width="9" height="222" fill="#fff3d1"/>`;
   FX.slice(1).forEach((f,i)=>h+=`<rect x="${f-2}" width="4" height="222" fill="#c9a7a0"/><text x="${(FX[i]+f)/2}" y="244" fill="#e5c9c0" font-size="20" text-anchor="middle">${i+1}</text>`);
   h+=`<circle cx="636" cy="115" r="8" fill="#8a5560"/>`;
-  const need={};if(x)(x.ch?['G','C','E','A'].map((s,i)=>[s,CH[x.ch][i],FING[x.ch][i]]):[[x.st,x.fr,x.fr]]).forEach(([s,f,g])=>need[s]=[f,g]);
+  const need={};if(x)(x.ch?['G','C','E','A'].map((s,i)=>[s,CH[x.ch][i],FING[x.ch][i]]):[[x.st,x.fr,fg(x.fr)]]).forEach(([s,f,g])=>need[s]=[f,g]);
   SO.forEach((s,i)=>{h+=`<rect data-s="${s}" x="70" y="${Y[s]-2}" width="630" height="${[3,4,5,3.5][i]}" fill="${need[s]?'#fff':'#b99aa2'}"/>`;
     const o=need[s]&&!need[s][0];h+=`<circle cx="34" cy="${Y[s]}" r="21" fill="${o?'#ffcf33':'none'}"/><text x="34" y="${Y[s]+9}" font-size="27" font-weight="800" text-anchor="middle" fill="${o?'#2a1033':'#fff3d1'}">${s}</text>`;
-    if(need[s]&&need[s][0]){const[f,g]=need[s],cx=FX[f-1]+(FX[f]-FX[f-1])*.58;h+=`<circle cx="${cx}" cy="${Y[s]}" r="25" fill="${FC[g]}"/><text x="${cx}" y="${Y[s]+11}" font-size="31" font-weight="800" text-anchor="middle" fill="#2a1033">${g}</text><text x="${cx+32}" y="${Y[s]+9}" font-size="26" font-weight="700" fill="${FC[g]}" stroke="#4b2230" stroke-width="9" stroke-linejoin="round" paint-order="stroke">${FN[g]}</text>`}});
+    if(need[s]&&need[s][0]){const[f,g]=need[s],cx=FX[f-1]+(FX[f]-FX[f-1])*.58;h+=`<circle cx="${cx}" cy="${Y[s]}" r="25" fill="${FC[g]}"/><text x="${cx}" y="${Y[s]+11}" font-size="31" font-weight="800" text-anchor="middle" fill="#2a1033">${g}</text><text x="${f>4?cx-32:cx+32}" text-anchor="${f>4?'end':'start'}" y="${Y[s]+9}" font-size="26" font-weight="700" fill="${FC[g]}" stroke="#4b2230" stroke-width="9" stroke-linejoin="round" paint-order="stroke">${FN[g]}</text>`}});
   $('neck').innerHTML=h;
   const use=SO.filter(s=>need[s]&&need[s][0]).map(s=>[need[s][1],s,need[s][0]]).sort((a,b)=>a[0]-b[0]),on=g=>use.some(u=>u[0]===g);
   $('flist').innerHTML=use.map(([g,s,f])=>`<li><i style="background:${FC[g]}">${g}</i><span><b>${FN[g]}</b><em>${s}<u>-Saite</u>, ${f}. Bund</em></span></li>`).join('')||'<li>Kein Finger, die Saite klingt leer</li>';
@@ -293,7 +332,7 @@ function neck(x){let h=`<rect x="70" width="9" height="222" fill="#fff3d1"/>`;
   const F=[[1,88,78,95,26],[2,69,76,70,14],[3,50,78,45,24],[4,33,86,20,46]];
   $('hand').innerHTML='<path d="M96 122L132 82" stroke="#a8707c" stroke-width="20" stroke-linecap="round"/>'+F.map(([g,a,b,c,d])=>`<path d="M${a} ${b}L${c} ${d}" stroke="${on(g)?FC[g]:'#a8707c'}" stroke-width="17" stroke-linecap="round"/>`).join('')+'<path d="M24 84Q60 66 97 76Q108 100 98 124Q94 140 92 150H42Q38 128 28 112Q22 98 24 84Z" fill="#a8707c"/>'+F.map(([g,,,c,d])=>`<text x="${c}" y="${d+6}" font-size="17" font-weight="800" text-anchor="middle" fill="${on(g)?'#2a1033':'#4b2230'}">${g}</text>`).join('')}
 function vib(s){const e=$('neck').querySelector(`[data-s=${s}]`);if(e){e.classList.remove('vib');e.getBoundingClientRect();e.classList.add('vib')}}
-const STEP={60:-2,62:-1,64:0,65:1,67:2,69:3,70:4,71:4,72:5};
+const STEP={60:-2,62:-1,64:0,65:1,67:2,69:3,70:4,71:4,72:5,74:6};
 function sheet(N,W,marks,act){const B=84,T0=136,x0=58;let h='';
   const ln=(y,o=.45)=>`<path d="M4 ${y}H${W-4}" stroke="currentColor" opacity="${o}"/>`;
   for(let i=0;i<5;i++)h+=ln(B-i*10);for(let i=0;i<4;i++)h+=ln(T0+i*20,.3)+`<text x="8" y="${T0+i*20-3}" font-size="13" opacity=".8">${SO[i]}</text>`;
@@ -321,12 +360,12 @@ const where=x=>x.fr?`${x.st}-Saite, ${x.fr}. Bund`:`${x.st}-Saite, ohne Griff`;
 function hint(x,n){
   if(x.ch){const S=['G','C','E','A'];if(n.e)for(let i=0;i<4;i++){const f=CH[x.ch][i];if(f&&n.e[OPEN[S[i]]]>1.1*n.e[OPEN[S[i]]+f])return`Die ${S[i]}-Saite klang leer. Drück mit dem ${FN[FING[x.ch][i]]} fester, im ${f}. Bund, dicht am Bundstäbchen.`}
     return n.chord?`Das klang nach ${n.chord}. Vergleich deine Finger mit dem Griffbild.`:'Der Akkord war nicht klar. Zupf die Saiten einzeln und such die, die schnarrt.'}
-  if(x.midi===72&&n.midi===60)return'Das war das tiefe C. Das hohe liegt auf der A-Saite, 3. Bund.';
+  if(x.midi>=72&&n.midi===x.midi-12)return`Das war das tiefe ${nm(n.midi)}. Das hohe liegt auf der A-Saite, ${x.fr}. Bund.`;
   const d=((n.midi-x.midi+18)%12+12)%12-6;
   if(x.fr&&n.midi===OPEN[x.st])return`Die ${x.st}-Saite klang leer. Drück sie im ${x.fr}. Bund, dicht am Bundstäbchen.`;
   if(Math.abs(d)<=2&&x.fr+d>=0&&x.fr)return`Das war ein ${nm(n.midi)}, ${Math.abs(d)===1?'ein Bund':'zwei Bünde'} zu ${d>0?'hoch':'tief'}. ${nm(x.midi)} ist: ${where(x)}.`;
   return`Das war ein ${nm(n.midi)}. ${nm(x.midi)} ist: ${where(x)}.`}
-const lab=x=>x.ch||(x.midi===72?'hohes C':nm(x.midi));
+const lab=x=>x.ch||(x.midi>=72?'hohes '+nm(x.midi):nm(x.midi));
 
 // Ablauf
 function stop(txt){tok++;on=false;onNote=null;act=-1;if(ctx)hush();$('run').textContent='Start';$('run').className='main';$('nxt').hidden=$('skip').hidden=true;$('hl').hidden=false;if(txt!==false)idle();score()}
@@ -349,7 +388,7 @@ async function start(){
   if(!await mic()){if(T===tok){stop(false);say(...noMic,'bad');$('skip').hidden=false}return}
   if(T!==tok)return;let good=0,all=0;
   if(mode==='step'){
-    let miss=false;const ask=g=>{const x=parse(L[cur].p[ph])[act];say(`${g?'Richtig! Jetzt':'Spiel'} ${lab(x)}`,x.ch?'Greif wie im Bild und streich einmal über alle Saiten.':where(x)+(x.fr?` mit dem ${FN[x.fr]}`:''),g?'ok':'')};act=0;score();ask();
+    let miss=false;const ask=g=>{const x=parse(L[cur].p[ph])[act];say(`${g?'Richtig! Jetzt':'Spiel'} ${lab(x)}`,x.ch?'Greif wie im Bild und streich einmal über alle Saiten.':where(x)+(x.fr?` mit dem ${x.fr>3?'kleinen Finger':FN[x.fr]}`:''),g?'ok':'')};act=0;score();ask();
     onNote=n=>{const N=parse(L[cur].p[ph]),x=N[act];
       if(same(x,n)){(x.ch?['G','C','E','A']:[x.st]).forEach(vib);all++;if(!miss)good++;miss=false;marks[act]='ok';act++;
         if(act>=N.length){if(ph>=L[cur].p.length-1){finish(Math.round(good/all*100));return}ph++;act=0;marks=[]}score();ask(1)}
@@ -393,6 +432,8 @@ function home(){micOff();if(ctx)hush();show('home');const n=L.findIndex(l=>!D(l)
   $('ht').textContent=n<0?'Du hast alle Lektionen durch. Spiel deine Lieblingslieder einfach noch mal.':any?`Als Nächstes: Lektion ${n+1}, ${L[n].t}.`:'Hallo, ich bin Uli. Ich bringe dir Ukulele bei, Schritt für Schritt und in deinem Tempo.';
   $('prog').innerHTML=KAP.map((k,i)=>{const a=L.filter(l=>l.kap===i),d=a.filter(D).length;return`<div><span><i style="width:${d/a.length*100}%"></i></span>${k}<small>${d} von ${a.length} geschafft</small></div>`}).join('');
   $('path').innerHTML=KAP.map((k,c)=>`<h3>${k}</h3><ol class="path">`+L.map((l,i)=>l.kap!==c?'':`<li><button data-i="${i}" class="${D(l)?'done':i===n?'next':''}"><i>${D(l)?'✓':i+1}</i><span><b>${l.t}</b>${l.s}</span></button></li>`).join('')+'</ol>').join('');
+  const NO=['hallo',0,'noten',1,2,9,'akk',7,8,'hoch','schlag','gdm'];
+  $('book').innerHTML=[['Melodien zum Zupfen',l=>!parse(l.p[0])[0].ch],['Hits zum Begleiten',l=>parse(l.p[0])[0].ch]].map(([h,f])=>`<h3>${h}</h3><ol class="path">`+L.map((l,i)=>NO.includes(l.id)||!f(l)?'':`<li><button data-i="${i}" class="${D(l)?'done':''}"><i>${D(l)?'✓':'♪'}</i><span><b>${l.t}</b>${l.s}</span></button></li>`).join('')+'</ol>').join('');
   $('go').textContent=n<0?'Lied aussuchen':any?'Weiter lernen':'Loslegen';$('go').dataset.i=n}
 function open_(i){cur=i;ph=0;marks=[];passed={};tool=false;learn(0)}
 function practice(m='step'){show(L[cur].tune?'tune':'play');if(L[cur].tune){tn={};hold=0;dial(null);strs(lock);$('tgo').hidden=!!stream;if(stream)onPitch=tuner}else{const l=L[cur];document.querySelector('.sheet').after(GR);$('ttl').textContent=l.t;$('bpm').value=l.bpm;$('bo').textContent=l.bpm;setMode(m)}}
@@ -435,8 +476,8 @@ $('po').onclick=home;$('skip').onclick=()=>party(1);
 $('tool').onclick=()=>{cur=L.findIndex(l=>l.tune);tool=true;practice()};
 const segs=()=>{for(const b of $('seg').children)b.className=passed[b.dataset.m]?'ok':''};
 function setMode(m){mode=m;for(const b of $('seg').children)b.setAttribute('aria-pressed',b.dataset.m===m);marks=[];segs();stop()}
-$('path').onclick=e=>{const b=e.target.closest('button');if(b)open_(+b.dataset.i)};
-$('go').onclick=()=>{const i=+$('go').dataset.i;if(i<0){$('all').open=true;$('all').scrollIntoView();return}audio();open_(i)};
+$('book').onclick=$('path').onclick=e=>{const b=e.target.closest('button');if(b)open_(+b.dataset.i)};
+$('go').onclick=()=>{const i=+$('go').dataset.i;if(i<0){$('songs').open=true;$('songs').scrollIntoView();return}audio();open_(i)};
 document.querySelectorAll('.back').forEach(b=>b.onclick=home);
 $('seg').onclick=e=>{const b=e.target.closest('button');if(b){setMode(b.dataset.m);start()}};$('hl').onclick=hearLine;
 $('run').onclick=()=>on?stop():start();
