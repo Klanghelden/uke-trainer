@@ -2,7 +2,13 @@
 <html lang="de"><head><meta charset="utf-8">
 <title>Uke-Trainer</title>
 <meta name="claude:search" content="Interaktiver Ukulele-Kurs für Anfänger mit Stimmgerät, einem Lehrer, der Schritt für Schritt durch 45 Lektionen führt, mit Profilen, Metronom, täglicher Übung und Akkordwechsel-Training,, mit bekannten Melodien und Akkordfolgen von Popsongs, mit Erklärkarten, Noten, Tabulatur und Griffbildern. Der Trainer spielt eine Zeile vor, hört über das Mikrofon zu und sagt, welcher Ton falsch war. Gelbe Seite mit türkiser Ukulele, für Handy und iPad. Musik lernen, Ukulele-App, Tuner.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Uke-Trainer">
+<meta name="theme-color" content="#ffbf0f" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#3a1846" media="(prefers-color-scheme:dark)">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffcf33,#2a1033);--bg2:light-dark(#ffbf0f,#3a1846);--ink:light-dark(#2a1033,#fff3d1);--paper:light-dark(#fff,#1d0a25);--pink:light-dark(#d4144f,#ff6b97);--onpink:light-dark(#fff,#2a1033);--ok:light-dark(#007a6e,#3fd9c4);--soft:light-dark(#fff0bd,#4a2358)}
@@ -113,16 +119,35 @@ main:not(#party){padding-top:10px}#play,#learn,#tune{padding-bottom:calc(96px + 
 #sgo{width:100%;max-width:420px}.dock input:disabled{opacity:.4}
 @media(max-width:400px){.seg:not(.two2) button{font-size:13.5px}}
 @media(max-height:600px){.tiles{margin-top:8px}.tiles button{padding:8px 2px}#home #go{min-height:54px;margin-top:10px}#day{margin-top:8px;min-height:48px}#prog{margin-top:10px}#me{top:-48px}#home .small{margin-top:10px}}
-</style></head><body>
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 10px;margin-top:6px}.links button{padding:8px;font-size:15px}
+#home .links+.small{margin-top:4px}textarea{width:100%;font:14px/1.4 ui-monospace,Menlo,monospace;color:var(--ink);background:var(--paper);border:0;border-radius:14px;padding:12px;resize:none;overflow-wrap:anywhere}#wk{font-size:16px}
+#wr{width:100%;max-width:420px;display:grid;gap:10px;text-align:left}#wr>div{display:grid;grid-template-columns:1fr 1fr;gap:10px}#wr .main{padding:8px 12px}#wr label{font-weight:700}
+#safe,#inst{max-width:640px;padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}#safe textarea{margin-top:14px}#safe h3{font-size:21px;margin:16px 0 4px}#km{min-height:26px;font-weight:700;margin-top:6px}
+#safe .main,#inst .main{flex:1;max-width:420px}#is{padding-left:26px;font-size:17px}#is li{margin:12px 0;padding-left:4px}#is li::marker{font-weight:800}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-height:600px){#home .small{display:none}}
+body{padding-top:env(safe-area-inset-top,0px)}</style></head><body>
 <main id="who" hidden><span id="wu"></span><h1>Wer spielt heute?</h1><p id="wt"></p><div id="wl"></div>
 <form id="wf" hidden><label for="wn">Dein Name</label><input id="wn" maxlength="16" autocomplete="off" enterkeyhint="done"><div><button type="button" id="wc">Abbrechen</button><button class="main" id="ws">Speichern</button></div></form>
-<div id="wd" hidden><p></p><div><button id="wno">Behalten</button><button class="main" id="wyes">Löschen</button></div></div><button class="plain" id="we">Profile bearbeiten</button></main>
+<div id="wd" hidden><p></p><div><button id="wno">Behalten</button><button class="main" id="wyes">Löschen</button></div></div><form id="wr" hidden><label for="wk">Code einfügen</label><textarea id="wk" rows="5" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><p id="wm" aria-live="polite">Den Code bekommst du auf der Startseite unter „Fortschritt sichern“.</p><div><button type="button" id="wrc">Abbrechen</button><button class="main" id="wrs">Einlösen</button></div></form>
+<div class="links"><button class="plain" id="we">Profile bearbeiten</button><button class="plain" id="wi">Code einlösen</button></div></main>
+
+<main id="safe" hidden><div class="bar"><button class="back" aria-label="Zurück">‹</button><h2>Fortschritt sichern</h2></div>
+<p>In diesem Code steckt der ganze Fortschritt von <b id="kn"></b>. Heb ihn zum Beispiel in deinen Notizen auf oder schick ihn dir selbst.</p>
+<label for="kc" class="vh">Sicherungscode</label><textarea id="kc" rows="6" readonly></textarea><p id="km" aria-live="polite"></p>
+<h3>So holst du ihn zurück</h3><p>Tippe bei „Wer spielt heute?“ auf „Code einlösen“ und füge ihn ein. Das geht auch auf einem anderen Gerät. Der Code ist eine Momentaufnahme, mach also ab und zu einen neuen.</p>
+<div class="dock"><button id="ks">Teilen</button><button class="main" id="kk">Code kopieren</button></div></main>
+
+<main id="inst" hidden><div class="bar"><button class="back" aria-label="Zurück">‹</button><h2>Als App einrichten</h2></div>
+<p>Mit eigenem Symbol, im Vollbild und auch ohne Internet.</p><ol id="is"></ol>
+<div class="dock"><button class="main" id="ib">Zuerst Fortschritt sichern</button></div></main>
 <div id="home" hidden><svg id="hero" viewBox="0 0 900 340" preserveAspectRatio="xMaxYMid slice" role="img" aria-label="Ukulele, Saiten zum Antippen"></svg>
 <div class="in"><button id="me" aria-label="Profil wechseln"></button><div class="hi"><span id="hu"></span><div><h1 id="hh">Uke-Trainer</h1><p id="ht"></p></div></div>
 <button class="main" id="go">Loslegen</button>
 <div id="prog"><span><i></i></span><b></b></div>
 <button id="day"><b></b><span></span></button>
 <div class="tiles"><button id="songs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13M9 9l11-2"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>Lieder</button><button id="all"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/></svg>Lektionen</button><button id="swp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg>Wechsel</button><button id="tool"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18a9 9 0 0 1 18 0M12 18l4-7M3 18h18"/></svg>Stimmen</button></div>
+<div class="links"><button class="plain" id="sv">Fortschritt sichern</button><button class="plain" id="in" hidden>Als App einrichten</button></div>
 <p class="small">Der Ton wird nur auf deinem Gerät ausgewertet, nicht aufgenommen und nicht verschickt.</p></div></div>
 
 <main id="list" hidden><div class="bar"><button class="back" aria-label="Zurück">‹</button><h2 id="lh2"></h2></div><div class="seg two2" id="tabs"><button data-t="0">Melodien zupfen</button><button data-t="1">Hits begleiten</button></div><div id="path"></div></main>
@@ -505,7 +530,7 @@ function tuner(f){if(!f)return;const m=69+12*Math.log2(f/440),s=lock||SN.reduce(
   if(all&&!tool&&!tn.end){tn.end=1;setTimeout(()=>{if(!$('tune').hidden)party(100)},1300)}}
 
 // Navigation
-const VIEWS=['who','swap','home','list','tune','learn','party','play'];
+const VIEWS=['who','safe','inst','swap','home','list','tune','learn','party','play'];
 function show(v){tok++;on=false;for(const x of VIEWS)$(x).hidden=x!==v;scrollTo(0,0)}
 const uli=()=>`<svg class="uli" viewBox="0 0 200 240" aria-hidden="true"><path d="M148 172C178 166 188 138 182 112M52 172C26 174 14 192 20 212" fill="none" stroke="#0f8f86" stroke-width="13" stroke-linecap="round"/><rect x="76" y="4" width="48" height="36" rx="11" fill="#19b9ad"/><g fill="#5a2a38"><circle cx="70" cy="14" r="6"/><circle cx="70" cy="30" r="6"/><circle cx="130" cy="14" r="6"/><circle cx="130" cy="30" r="6"/></g><rect x="88" y="38" width="24" height="54" fill="#5a2a38"/><path d="M88 54h24M88 70h24" stroke="#d9b8b0" stroke-width="3"/><path d="M100 84C134 84 150 102 143 126C139 140 143 146 153 156C178 186 152 234 100 234C48 234 22 186 47 156C57 146 61 140 57 126C50 102 66 84 100 84Z" fill="#19b9ad"/><path d="M153 156C178 186 152 234 100 234C76 234 58 224 48 210C96 226 146 212 153 156Z" fill="#0f8f86"/><g fill="#fff"><circle cx="82" cy="124" r="13"/><circle cx="118" cy="124" r="13"/></g><g fill="#2a1033"><circle cx="84" cy="126" r="6.5"/><circle cx="116" cy="126" r="6.5"/><circle cx="100" cy="176" r="25"/></g><path d="M80 188Q100 172 120 188Q113 201 100 201Q87 201 80 188Z" fill="#ff7ea5"/><g fill="#ff7ea5" opacity=".7"><circle cx="66" cy="146" r="7"/><circle cx="134" cy="146" r="7"/></g></svg>`;
 const D=l=>done[l.id];
@@ -518,9 +543,9 @@ let edit=false,ren=null;
 function who(){micOff();if(ctx)hush();prof=null;show('who');const P=people();$('wu').innerHTML=uli();$('wd').hidden=true;$('we').hidden=!P.length;$('we').textContent=edit?'Fertig':'Profile bearbeiten';$('wl').hidden=false;
   $('wt').textContent=P.length?'':store('done')?'Leg dein Profil an. Dein bisheriger Fortschritt kommt mit.':'Leg ein Profil an, dann merke ich mir deinen Fortschritt.';
   $('wl').innerHTML=P.map((p,i)=>{const n=Object.keys((store('p.'+p.id)||{}).done||{}).length;return edit?`<div><button data-r="${i}">${av(p)}${esc(p.name)}<small>Umbenennen</small></button><button data-x="${i}">Löschen</button></div>`:`<button data-p="${i}">${av(p)}${esc(p.name)}<small>${n?n+' Lektionen':'Neu dabei'}</small></button>`}).join('')+(P.length<6&&!edit?'<button data-new="1"><span class="av" style="background:var(--soft);color:var(--ink)">+</span>Neues Profil</button>':'');
-  form(!P.length)}
-function form(o,name=''){$('wf').hidden=!o;$('wl').hidden=o;$('we').hidden=o||!people().length;$('wc').hidden=!people().length;$('wn').value=name}
-$('wl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const P=people(),d=b.dataset;if(d.p){audio();pick(P[d.p]);home()}else if(d.new){ren=null;form(true);$('wn').focus()}else if(d.r){ren=P[d.r].id;form(true,P[d.r].name);$('wn').focus()}else if(d.x){ren=P[d.x].id;$('wl').hidden=$('we').hidden=true;$('wd').hidden=false;$('wd').querySelector('p').textContent=`${P[d.x].name} wirklich löschen? Der ganze Fortschritt geht dabei verloren.`}};
+  $('wr').hidden=true;form(!P.length)}
+function form(o,name=''){$('wf').hidden=!o;$('wl').hidden=o;$('we').hidden=o||!people().length;$('wi').hidden=o&&!!people().length;$('wc').hidden=!people().length;$('wn').value=name}
+$('wl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const P=people(),d=b.dataset;if(d.p){audio();pick(P[d.p]);home()}else if(d.new){ren=null;form(true);$('wn').focus()}else if(d.r){ren=P[d.r].id;form(true,P[d.r].name);$('wn').focus()}else if(d.x){ren=P[d.x].id;$('wl').hidden=$('we').hidden=true;$('wi').hidden=true;$('wd').hidden=false;$('wd').querySelector('p').textContent=`${P[d.x].name} wirklich löschen? Der ganze Fortschritt geht dabei verloren.`}};
 $('wf').onsubmit=e=>{e.preventDefault();const n=$('wn').value.trim(),P=people();if(!n){$('wn').focus();return}
   if(ren){P.find(p=>p.id===ren).name=n;store('profiles',P);ren=null;return who()}
   const p={id:Date.now().toString(36),name:n,c:P.length?(P[P.length-1].c+1)%6:0},old=!P.length&&store('done');P.push(p);store('profiles',P);if(old){store('p.'+p.id,{done:old});try{localStorage.removeItem('uke.done')}catch{}}
@@ -528,6 +553,38 @@ $('wf').onsubmit=e=>{e.preventDefault();const n=$('wn').value.trim(),P=people();
 $('wc').onclick=()=>{ren=null;who()};$('we').onclick=()=>{edit=!edit;who()};$('wno').onclick=()=>{ren=null;who()};
 $('wyes').onclick=()=>{store('profiles',people().filter(p=>p.id!==ren));try{localStorage.removeItem('uke.p.'+ren)}catch{}ren=null;edit=false;who()};
 $('me').onclick=()=>{edit=false;who()};
+// Sicherung: Profil als Text. Aufbau UKE1.<Prüfsumme>.<Base64url von JSON>
+const sum=t=>{let h=5381;for(const c of t)h=(h*33^c.charCodeAt())>>>0;return h.toString(36)};
+function pack(){const j=JSON.stringify({i:prof.id,n:prof.name,c:prof.c,m:me}),b=btoa(String.fromCharCode(...new TextEncoder().encode(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');return`UKE1.${sum(b)}.${b}`}
+function unpack(t){const m=String(t).replace(/\s+/g,'').match(/UKE1\.([a-z0-9]+)\.([\w-]+)/);if(!m||sum(m[2])!==m[1])return null;
+  try{const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[2].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt()))),num=(x,max)=>Object.fromEntries(Object.entries(x||{}).filter(([k,v])=>typeof v==='number'&&v>=0&&k!=='__proto__').map(([k,v])=>[k,Math.min(max,v)])),M=o.m||{};
+    if(typeof o.n!=='string'||!o.n.trim())return null;
+    return{id:/^[a-z0-9]{4,20}$/.test(o.i)?o.i:Date.now().toString(36),name:o.n.trim().slice(0,16),c:Math.abs(o.c|0)%6,me:{done:num(M.done,100),beat:num(M.beat,100),swap:num(M.swap,999),wk:num(M.wk,6),days:(Array.isArray(M.days)?M.days:[]).filter(d=>/^\d{4}-\d{1,2}-\d{1,2}$/.test(d)).slice(-60)}}}catch{return null}}
+// Vorhandenes geht nie verloren: pro Eintrag zählt der bessere Stand
+function restore(o){const P=people(),p=P.find(p=>p.id===o.id);if(!p&&P.length>=6)return'Es gibt schon sechs Profile. Lösch zuerst eines.';
+  const a=store('p.'+o.id)||{},mx=k=>{const r={...a[k]};for(const[i,v]of Object.entries(o.me[k]))r[i]=Math.max(r[i]||0,v);return r};
+  if(!p){P.push({id:o.id,name:o.name,c:o.c});store('profiles',P)}
+  store('p.'+o.id,{...a,done:mx('done'),beat:mx('beat'),swap:mx('swap'),wk:p?a.wk||{}:o.me.wk,days:[...new Set([...(a.days||[]),...o.me.days])].sort((x,y)=>new Date(...x.split('-'))-new Date(...y.split('-'))).slice(-60)});
+  return people().some(p=>p.id===o.id)?'':'Dieser Browser speichert gerade nichts. Ist der private Modus an?'}
+$('wi').onclick=()=>{$('wr').hidden=false;$('wl').hidden=$('we').hidden=$('wi').hidden=$('wf').hidden=true;$('wt').textContent='';$('wk').value='';$('wk').focus()};
+$('wrc').onclick=()=>who();
+$('wr').onsubmit=e=>{e.preventDefault();const o=unpack($('wk').value);if(!o){$('wm').textContent='Der Code ist unvollständig. Kopier ihn noch einmal ganz, er beginnt mit UKE1.';return}
+  const f=restore(o);if(f){$('wm').textContent=f;return}$('wk').blur();$('wm').textContent='';audio();pick(people().find(p=>p.id===o.id));home()};
+const saved=()=>{me.saved=today();save()};
+$('sv').onclick=()=>{from='';show('safe');$('kn').textContent=prof.name;$('kc').value=pack();$('km').textContent=me.saved?`Zuletzt gesichert: ${me.saved===today()?'heute':me.saved.split('-').reverse().join('.')}`:'Noch nie gesichert';$('ks').hidden=!navigator.share};
+$('kc').onclick=()=>$('kc').select();
+$('kk').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText($('kc').value);ok=true}catch{$('kc').focus();$('kc').select();try{ok=document.execCommand('copy')}catch{}}
+  $('km').textContent=ok?'Kopiert! Füge ihn jetzt in deine Notizen ein.':'Halte den Finger auf den Code und tippe auf „Kopieren“.';if(ok)saved()};
+$('ks').onclick=async()=>{try{await navigator.share({title:'Uke-Trainer',text:$('kc').value});saved();$('km').textContent='Geteilt.'}catch{}};
+// Als App: nur auf der eigenen Adresse, und nur solange sie noch im Browser läuft
+const app=!!document.querySelector('link[rel=manifest]'),alone=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches,ios=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;let ask=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});
+$('in').hidden=!app||alone;
+$('in').onclick=()=>{from='';show('inst');$('ib').textContent=ios?'Zuerst Fortschritt sichern':ask?'Jetzt installieren':'Fortschritt sichern';
+  $('is').innerHTML=(ios?['Sichere zuerst deinen Fortschritt mit dem Knopf unten. Die App auf dem Home-Bildschirm hat beim iPhone und iPad einen eigenen Speicher und startet sonst bei null.','Öffne diese Seite in Safari und tippe auf „Teilen“. Siehst du das nicht, steckt es hinter den drei Punkten.','Wähle „Zum Home-Bildschirm“ und tippe auf „Hinzufügen“. Lass „Als Web-App öffnen“ eingeschaltet, falls es dort steht.','Öffne die neue App, tippe auf „Code einlösen“ und füge deinen Code ein.','Gab es schon ein altes Symbol? Lösch es erst, wenn in der neuen App alles da ist.']:['Tippe unten auf „Jetzt installieren“, falls der Knopf so heißt.','Sonst öffne das Menü mit den drei Punkten in Chrome und wähle „Zum Startbildschirm hinzufügen“.','Dein Fortschritt aus Chrome ist in der App normalerweise schon da. Eine Sicherung schadet trotzdem nicht.']).map(t=>`<li>${t}</li>`).join('')};
+$('ib').onclick=async()=>{if(!ios&&ask){ask.prompt();const a=ask;ask=null;try{await a.userChoice}catch{}home()}else $('sv').click()};
+if(app&&'serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+try{navigator.storage?.persist?.().catch(()=>{})}catch{}
 // Übungstage in Folge
 function did(){if(!me.days.includes(today()))me.days=[...me.days,today()].slice(-60);save()}
 const streak=()=>{let n=0,d=me.days.includes(today())?0:1;while(me.days.includes(today(d))){n++;d++}return n};
@@ -635,7 +692,7 @@ ${[178,233,285,334,380,424,465,504,541,575].map(x=>`<rect x="${x}" y="132" width
  const hit=i=>{if(i<0)return;snd(OPEN[SO[i]],0,.5);const r=$('hero').querySelector(`[data-h="${i}"]`);r.classList.remove('vib');r.getBoundingClientRect();r.classList.add('vib')};
  $('hero').onpointerdown=e=>hit(l=at(e));$('hero').onpointermove=e=>{const n=at(e);if(n!==l&&ctx&&ctx.state==='running')hit(n);l=n}}
 let back=null;try{back=JSON.parse(sessionStorage.uke_||'null')}catch{}
-addEventListener('pagehide',()=>{try{sessionStorage.uke_=cur!==-1&&prof&&$('who').hidden&&$('swap').hidden&&$('home').hidden&&$('party').hidden&&$('list').hidden?JSON.stringify({id:L[cur].id,m:mode,ex:$('learn').hidden,ci,tool}):''}catch{}});
+addEventListener('pagehide',()=>{try{sessionStorage.uke_=cur!==-1&&prof&&$('who').hidden&&$('swap').hidden&&$('safe').hidden&&$('inst').hidden&&$('home').hidden&&$('party').hidden&&$('list').hidden?JSON.stringify({id:L[cur].id,m:mode,ex:$('learn').hidden,ci,tool}):''}catch{}});
 if(typeof back==='number')back={id:back};
 {const p=people().find(p=>{try{return p.id===sessionStorage.ukep}catch{}});if(store('want')&&p){pick(p);home()}else{store('want',0);back=null;who()}}
 if(back){const i=L.findIndex(l=>l.id===back.id);if(i>=0){cur=i;if(!back.ex)learn(L[i].c[back.ci]?back.ci:0);else{tool=!!back.tool;practice(back.m);if(store('want')){store('want',0);const t='Falls du das Mikrofon gerade erlaubt hast: Tippe jetzt noch einmal auf den Knopf unten.';if(L[cur].tune)$('tmsg').textContent=t;else say('Fast bereit',t)}}}}
