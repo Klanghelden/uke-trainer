@@ -126,6 +126,7 @@ main:not(#party){padding-top:10px}#play,#learn,#tune{padding-bottom:calc(96px + 
 #safe .main,#inst .main{flex:1;max-width:420px}#is{padding-left:26px;font-size:17px}#is li{margin:12px 0;padding-left:4px}#is li::marker{font-weight:800}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-height:600px){#home .small{display:none}}
+#ly{min-height:24px;font-size:16px;line-height:1.3;text-align:center;white-space:nowrap;overflow-x:auto;scrollbar-width:none;padding:0 2px 5px}#ly:empty{display:none}@media(max-height:720px){#ly{min-height:20px;padding-bottom:3px}#neck{max-height:15vh}}@media(min-width:760px) and (max-height:720px){#neck{max-height:21vh}}#ly b{color:var(--pink)}#ly a{color:inherit;font-size:14px;margin:0 6px;display:inline-block;padding:3px 0}
 body{padding-top:env(safe-area-inset-top,0px)}</style></head><body>
 <main id="who" hidden><span id="wu"></span><h1>Wer spielt heute?</h1><p id="wt"></p><div id="wl"></div>
 <form id="wf" hidden><label for="wn">Dein Name</label><input id="wn" maxlength="16" autocomplete="off" enterkeyhint="done"><div><button type="button" id="wc">Abbrechen</button><button class="main" id="ws">Speichern</button></div></form>
@@ -168,7 +169,7 @@ body{padding-top:env(safe-area-inset-top,0px)}</style></head><body>
 
 <main id="play" hidden><div class="bar"><button class="back" aria-label="Zurück">‹</button><h2 id="ttl"></h2></div>
 <div class="seg" id="seg"><button data-m="step">Üben</button><button data-m="coach">Mit Trainer</button><button data-m="beat">Im Takt</button><button data-m="listen">Anhören</button></div>
-<div class="sheet"><div class="ph"><button id="pp" aria-label="Vorige Zeile">‹</button><span id="pn"></span><button id="hl">Vorspielen</button><button id="nx" aria-label="Nächste Zeile">›</button></div><svg id="score" height="232"></svg></div>
+<div class="sheet"><div class="ph"><button id="pp" aria-label="Vorige Zeile">‹</button><span id="pn"></span><button id="hl">Vorspielen</button><button id="nx" aria-label="Nächste Zeile">›</button></div><svg id="score" height="232"></svg><div id="ly"></div></div>
 <div class="grip"><svg id="neck" viewBox="0 0 700 250" role="img" aria-label="Griffbrett"></svg><div id="fing"><svg id="hand" viewBox="0 0 150 150" role="img" aria-label="Linke Hand, Blick auf den Handrücken"></svg><div><ul id="flist"></ul><small>Deine linke Hand von hinten</small></div></div></div>
 <div class="low"><div id="msg" aria-live="polite"></div>
 <div class="ctl dock"><button class="main" id="nxt" hidden></button><button class="main" id="run">Start</button><button id="skip" hidden>Ohne Mikrofon abschließen</button><label for="bpm">Tempo <input id="bpm" type="range" min="40" max="120" step="5"><output id="bo"></output></label><div class="mic" id="mic" hidden>Mikro <span><i id="lv"></i></span></div></div></div>
@@ -193,8 +194,9 @@ function yin(b,sr,fmin=150,fmax=1000){
   return sr/(best+(q?(a-c)/(2*q):0));
 }
 // Energie an einer Frequenz (Goertzel mit Hann-Fenster)
-function goe(b,sr,f,N){const o=b.length-N,k=2*Math.cos(2*Math.PI*f/sr);let p=0,q=0;
-  for(let i=0;i<N;i++){const s=b[o+i]*(.5-.5*Math.cos(2*Math.PI*i/N))+k*p-q;q=p;p=s}
+const HW={},hann=N=>HW[N]||(HW[N]=Float32Array.from({length:N},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/N)));
+function goe(b,sr,f,N){const o=b.length-N,k=2*Math.cos(2*Math.PI*f/sr),w=hann(N);let p=0,q=0;
+  for(let i=0;i<N;i++){const s=b[o+i]*w[i]+k*p-q;q=p;p=s}
   return Math.sqrt(Math.max(0,p*p+q*q-k*p*q))/N}
 const spec=(b,sr,N)=>{const s={};for(let m=59;m<=89;m++)s[m]=goe(b,sr,hz(m),N);return s};
 function chord(b,sr){const e={},c=new Array(12).fill(0);
@@ -203,28 +205,42 @@ function chord(b,sr){const e={},c=new Array(12).fill(0);
   let r=null,bs=-1;const n=Math.hypot(...c)||1;
   for(const k in CH){const set=[...new Set(chMidi(k).map(m=>m%12))],s=set.reduce((a,p)=>a+c[p],0)/n/Math.sqrt(set.length);if(s>bs){bs=s;r=k}}
   return{name:bs>.72?r:null,score:bs,e}}
+// Hört Anschläge am Zuwachs im Tonbereich der Ukulele, nicht an der Gesamtlautstärke.
+// So zählen auch leise Töne und Handymikrofone, die tiefe Töne wie das C schwach aufnehmen.
+const BAND=[];for(let m=59;m<=86;m++)BAND.push(m);
 class Ear{
   constructor(){this.reset()}
-  reset(){this.h=[];this.fl=.01;this.last=-9;this.p=null;this.lv=0}
-  // liefert {midi|chord,t} sobald ein Anschlag erkannt ist
-  push(b,sr,t,kind){
-    let s=0;for(let i=b.length-512;i<b.length;i++)s+=b[i]*b[i];const r=Math.sqrt(s/512);this.lv=r;
-    this.fl=Math.max(.0004,Math.min(this.fl*1.002,r));const thr=Math.max(.004,Math.min(.02,this.fl*3));
-    const old=this.h.filter(x=>t-x.t>.03);const past=old.length?Math.min(...old.map(x=>x.r)):r;
-    this.h.push({t,r});this.h=this.h.filter(x=>t-x.t<.1);
-    if(old.length&&r>thr&&r>past*1.45+.0015&&t-this.last>(kind=='chord'?.3:.2)){this.last=t;this.p={t,pre:kind=='chord'?null:spec(b.subarray(0,b.length-1200),sr,4096)}}
-    const p=this.p;if(!p)return null;
-    if(kind=='chord'){if(t-p.t<.24)return null;this.p=null;const c=chord(b,sr);return{chord:c.name,e:c.e,t:p.t}}
-    if(t-p.t<.1)return null;
-    // über rund 90 ms abstimmen: neu dazugekommene Energie gegen reine Tonhöhe
-    if(t-p.t<.19){const a=spec(b,sr,4096),inc=m=>Math.max(0,(a[m]||0)-.85*(p.pre[m]||0)),sc=m=>inc(m)+.5*inc(m+12)+.25*inc(m+19);let bm=0,bv=0;
-      for(let m=59;m<=75;m++){const v=sc(m);if(v>bv&&v>=sc(m-1)&&v>=sc(m+1)){bv=v;bm=m}}
-      const f=yin(b,sr),y=f?Math.round(69+12*Math.log2(f/440)):0;let w=1;
-      if(y>58&&y<79&&sc(y)>.3*bv){bm=y;w=2}
-      if(bm&&(y||bv>.0004)){p.v=p.v||{};p.v[bm]=(p.v[bm]||0)+w}
-      return null}
-    this.p=null;if(!p.v)return null;const bm=+Object.keys(p.v).sort((x,y)=>p.v[y]-p.v[x])[0];
-    return{midi:bm,t:p.t}
+  reset(){this.h=[];this.fl=0;this.rf=0;this.last=-9;this.p=null;this.lv=0}
+  // want = erwarteter Ton (darf fehlen); liefert {midi|chord,t}, sobald ein Anschlag erkannt ist
+  push(b,sr,t,kind,want){
+    let s=0;for(let i=b.length-512;i<b.length;i++)s+=b[i]*b[i];const q=this.lv=Math.sqrt(s/512);this.rf=this.rf?Math.min(this.rf*1.003,this.rf*.9+q*.1):q;
+    const e=BAND.map(m=>goe(b,sr,hz(m),2048)),sum=e.reduce((a,x)=>a+x,0);
+    // Grundrauschen: folgt sofort nach unten, langsam nach oben
+    this.fl=this.fl?Math.min(this.fl*1.004,this.fl*.9+sum*.1):sum;
+    const old=this.h.filter(x=>t-x.t>=.035);this.h.push({t,e,q});this.h=this.h.filter(x=>t-x.t<.1);
+    if(old.length>1){let up=0,ref=0;for(let k=0;k<e.length;k++){let a=0;for(const x of old)a+=x.e[k];a/=old.length;ref+=a;up+=Math.max(0,e[k]-1.08*a)}
+      // zweiter Weg: kurzer Einbruch und Anstieg, wenn dieselbe Saite noch einmal gezupft wird
+      const low=Math.min(...old.map(x=>x.q)),again=q>low*1.6+1.2*this.rf+.0003;
+      if((again||up>.25*ref+1.2*this.fl+.00001)&&t-this.last>(kind=='chord'?.34:.2)){this.last=t;this.p={t:t-.012,s:t,pre:kind=='chord'?null:spec(b.subarray(0,b.length-1700),sr,4096),v:{},n:0}}}
+    const p=this.p;if(!p)return null;const dt=t-p.s;
+    if(kind=='chord'){if(dt<.2)return null;const c=chord(b,sr);if(!c.name&&dt<.38)return null;this.p=null;const E=Object.values(c.e).sort((x,y)=>x-y);if(E[E.length-1]<4.5*E[E.length>>1])return null;return{chord:c.name,e:c.e,t:p.t}}
+    if(dt<.075)return null;
+    const a=spec(b,sr,4096),inc=m=>Math.max(0,(a[m]||0)-.85*(p.pre[m]||0)),sc=m=>inc(m)+.5*inc(m+12)+.25*inc(m+19),peak=m=>sc(m)>=sc(m-1)&&sc(m)>=sc(m+1);let bm=0,bv=0,w=1;
+    for(let m=59;m<=75;m++){const v=sc(m);if(v>bv&&peak(m)){bv=v;bm=m}}
+    const f=yin(b,sr),y=f?Math.round(69+12*Math.log2(f/440)):0;
+    if(y>58&&y<79&&sc(y)>.3*bv){bm=y;w=2}
+    // der erwartete Ton gewinnt, wenn er als eigener Gipfel klar zu sehen ist
+    if(want&&want.midi&&bm!==want.midi&&w<2&&peak(want.midi)&&sc(want.midi)>.6*bv)bm=want.midi;
+    // ohne klare Tonhöhe zählt nur ein Gipfel, der weit aus dem Rauschen ragt
+    const md=w>1?0:BAND.map(inc).sort((x,y)=>x-y)[BAND.length>>1],top1=w>1?1:Math.max(inc(bm),inc(bm+12));
+    if(bm&&(w>1||bv>1.3*this.fl/BAND.length&&top1>4*md)){p.v[bm]=(p.v[bm]||0)+w;p.n+=w}
+    const top=Object.keys(p.v).sort((x,y)=>p.v[y]-p.v[x])[0],sure=top?p.v[top]/p.n:0;if(w>1)p.y=(p.y||0)+1;
+    // eindeutig: sofort melden, sonst etwas länger hinhören
+    if(p.n>=6&&sure>.85||dt>.17&&p.n>=4&&sure>.6||dt>.3){this.p=null;
+      // letzte Prüfung: entweder klare Tonhöhe oder ein deutlicher, neuer Gipfel über dem Rest des Spektrums
+      if(!top)return null;const m=+top,pk=[m,m+12,m+19].sort((x,y)=>inc(y)-inc(x))[0],mid=BAND.map(k=>a[k]).sort((x,y)=>x-y)[BAND.length>>1];
+      return p.y||sure>.85&&inc(pk)>.35*a[pk]&&a[pk]>6*mid?{midi:m,t:p.t}:null}
+    return null
   }
 }
 const same=(x,n)=>x.ch?n.chord===x.ch:x.midi>=72?n.midi===x.midi:n.midi%12===x.midi%12;
@@ -365,6 +381,29 @@ const L=[
   {pic:'staff',n:'G D Am Am',h:'Zwei Zeilen reichen',p:'G, D, Am und dann G, D, C, immer im Wechsel, das ganze Lied lang. Ideal für den Abend mit Freunden.'}]},
  {id:'ophelia',kap:7,t:'The Fate of Ophelia',s:'Taylor Swift, Hit von 2025',bpm:65,p:['Dm Dm Dm Dm Am Am Am Am','C C C C G G G G','Dm Dm Am Am C C G G','Dm Dm Dm:.5 Dm:.5 Dm Am Am Am:.5 Am:.5 Am','C C C:.5 C:.5 C G G G:.5 G:.5 G'],k:['Du begleitest einen aktuellen Welthit.','Das war der ganze Kurs. Jetzt gehört die Bühne dir!'],c:[
   {pic:'staff',n:'Dm Am C G',h:'Ein neuer Kreis',p:'Dm, Am, C, G beginnt dunkel und hellt sich auf. So läuft die Strophe. Mit Kapodaster im 5. Bund passt es zur Aufnahme. Im Refrain kommt im Original noch ein F dazu.'}]}];
+// Texte gemeinfreier Lieder, eine Silbe pro Note. "-" trennt Silben, "_" hält die Silbe über eine weitere Note
+const TX={
+3:['Häns-chen klein ging al-lein','in die wei-te Welt hi-nein','Stock und Hut steht ihm gut','ist gar wohl-ge-mut','A-ber Mut-ter wei-net sehr','hat ja nun kein Häns-chen mehr','da be-sinnt sich das Kind','läuft nach Haus ge-schwind'],
+4:['Al-le mei-ne Ent-chen','schwim-men auf dem See','schwim-men auf dem See','Köpf-chen in das Was-ser','Schwänz-chen in die Höh'],
+5:['Mor-gen kommt der Weih-nachts-mann','kommt mit sei-nen Ga-_-ben','Trom-mel Pfei-fe und Ge-wehr','Fahn und Sä-bel und noch mehr','ja ein gan-zes Krie-ges-heer','möcht ich ger-ne ha-_-ben'],
+6:['Freu-de schö-ner Göt-ter-fun-ken','Toch-ter aus E-ly-si-um','wir be-tre-ten feu-er-trun-ken','Himm-li-sche dein Hei-lig-tum'],
+jakob:['Bru-der Ja-kob Bru-der Ja-kob','schläfst du noch schläfst du noch','Hörst du nicht die Glo-cken','hörst du nicht die Glo-cken','ding dang dong ding dang dong'],
+jingle:['Jin-gle bells jin-gle bells','jin-gle all the way','Oh what fun it is to ride in a','one horse o-pen sleigh hey','Jin-gle bells jin-gle bells','jin-gle all the way','Oh what fun it is to ride in a','one horse o-pen sleigh'],
+saints:['Oh when the saints','go march-ing in','oh when the saints go march-ing in','oh Lord I want to be in that num-ber','when the saints go march-ing in'],
+aura:['As the black-bird in the spring','’neath the wil-low tree','sat and piped I heard him sing','sing of Au-ra Lee','Au-ra Lee Au-ra Lee','maid of gol-den hair','sun-shine came a-long with thee','swal-lows in the air'],
+happy:['Hap-py birth-day to you','hap-py birth-day to you','hap-py birth-day dear Na-me','hap-py birth-day to you'],
+grace:['A-ma-zing _ grace how sweet the sound','that saved a _ wretch like me','I once _ was _ lost but now _ am _ found','was blind but _ now I see'],
+summ:['Summ summ summ Bien-chen summ he-rum','ei wir tun dir nichts zu-lei-de','flieg nur aus in Wald und Hei-de','summ summ summ Bien-chen summ he-rum'],
+kuckuck:['Ku-ckuck Ku-ckuck','ruft’s aus dem Wald','Las-set uns sin-gen','tan-zen und sprin-gen','Früh-ling Früh-ling','wird es nun bald'],
+fuchs:['Fuchs du hast die Gans ge-stoh-len','gib sie wie-der her','gib sie wie-der her','sonst wird dich der Jä-ger ho-len','mit dem Schieß-ge-wehr'],
+mond:['Au clair de la lu-ne','mon a-mi Pier-rot','prê-te moi ta plu-me','pour é-crire un mot','Ma chan-delle est mor-te','je n’ai plus de feu','ou-vre moi ta por-te','pour l’a-mour de Dieu'],
+mac:['Old Mac-Do-nald had a farm','E I E I O and','on that farm he had a cow','E I E I O with a','moo moo here and a moo moo there','Old Mac-Do-nald had a farm','E I E I O'],
+susanna:['I _ come from A-la-ba-ma with my','ban-jo on my knee','I’m _ going to Loui-si-a-na my true','love _ for to see','Oh Su-san-na oh','don’t you cry for me','for I come from A-la-ba-ma with my','ban-jo on my knee'],
+brahms:['Gu-ten A-bend gut’ Nacht','mit _ Ro-sen be-_-dacht','mit _ Näg-lein be-_-steckt','schlupf _ un-_-ter die Deck','Mor-gen früh wenn Gott will','wirst du wie-der ge-weckt','mor-gen früh wenn Gott will','wirst du wie-der ge-weckt'],
+auld:['Should auld ac-quaint-ance be for-got and','ne-ver brought to mind','should auld ac-quaint-ance be for-got and','auld _ lang _ syne','For auld _ lang _ syne my dear for','auld _ lang _ syne','we’ll tak a cup o’ kind-ness yet for','auld _ lang _ syne']};
+// geschützte Hits: nur ein Link zur Suche nach dem Songtext
+const WEB={pop1:['With or Without You U2','Someone Like You Adele','Stick Season Noah Kahan'],pop2:['Perfect Ed Sheeran','Stand by Me Ben E. King','Every Breath You Take The Police'],pop3:['Birds of a Feather Billie Eilish','Last Christmas Wham'],pop4:['Despacito Luis Fonsi','All of Me John Legend','Zombie The Cranberries'],pop5:['Riptide Vance Joy'],mraz:['I’m Yours Jason Mraz','Hey, Soul Sister Train'],letitbe:['Let It Be The Beatles'],drei:['Twist and Shout The Beatles','La Bamba Ritchie Valens'],viva:['Viva la Vida Coldplay'],luft:['99 Luftballons Nena'],aufuns:['Auf uns Andreas Bourani'],heaven:['Knockin’ on Heaven’s Door Bob Dylan'],ophelia:['The Fate of Ophelia Taylor Swift']};
+const syl=t=>t.split(' ').flatMap(w=>w.split('-').map((x,i,a)=>({x:x==='_'?'':x,end:i===a.length-1&&x!=='_'})));
 const parse=s=>{const T=s.split(' '),v=c=>+(T.find(x=>x[0]===c)||'0').slice(1),N=T.filter(x=>x[0]!=='/'&&x[0]!=='>').map(x=>{const[k,b]=x.split(':'),beat=+(b||1);if(CH[k])return{ch:k,b:beat};const[st,fr]=POS[k];return{st,fr,midi:OPEN[st]+fr,b:beat}});N.tk=v('/')||4;N.up=v('>');return N};
 const $=i=>document.getElementById(i),store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('uke.'+k));localStorage.setItem('uke.'+k,JSON.stringify(v))}catch{return null}};
 let done={},prof=null,me={};
@@ -391,7 +430,7 @@ const noMic=['Kein Mikrofon','Erlaube das Mikrofon und tippe noch einmal. Es kla
 function micOff(){stream?.getTracks().forEach(t=>t.stop());stream=null;$('mic').hidden=true;onNote=onPitch=null}
 function loop(){if(!stream)return;requestAnimationFrame(loop);(on&&mode==='beat'?an2:an).getFloatTimeDomainData(buf);const t=ctx.currentTime;
   if(onPitch)onPitch(t<mute?null:yin(buf,ctx.sampleRate,120,900),t);
-  const r=ear.push(buf,ctx.sampleRate,t,kind||(L[cur].p&&parse(L[cur].p[ph])[0].ch?'chord':'note'));
+  const r=ear.push(buf,ctx.sampleRate,t,kind||(L[cur].p&&parse(L[cur].p[ph])[0].ch?'chord':'note'),on&&act>=0&&L[cur].p?parse(L[cur].p[ph])[act]:undefined);
   $('lv').style.width=Math.min(100,Math.sqrt(ear.lv)*220)+'%';
   if(r&&onNote&&r.t>mute)onNote(r)}
 function say(h,s='',c=''){const m=$('msg');m.className=c;m.innerHTML='<b></b><span></span>';m.children[0].textContent=h;m.children[1].textContent=s}
@@ -434,7 +473,13 @@ function sheet(N,W,marks,act){const B=84,T0=136,x0=58;let h='';
     beat+=n.b;if(beat%tk===0&&i<N.length-1)h+=`<path d="M${x0+acc-5} ${B-40}V${B}" stroke="currentColor" opacity=".45"/>`});
   return h}
 const zoom=()=>innerHeight<600?.64:innerHeight<720&&innerWidth<760?.72:innerHeight<720?.8:.92;
-function score(){if(!L[cur].p)return;const N=parse(L[cur].p[ph]);const S=$('score'),k=zoom(),W=(S.clientWidth||340)/k;S.setAttribute('height',Math.round(232*k));S.setAttribute('viewBox',`0 0 ${W} 232`);S.innerHTML=sheet(N,W,marks,act);$('score').setAttribute('fill','currentColor');$('pn').textContent=cur===-1?L[-1].src[ph]:L[cur].sec?`${L[cur].sec[ph]} ${ph+1}/${L[cur].p.length}`:`Zeile ${ph+1} von ${L[cur].p.length}`;$('pp').disabled=!ph;$('nx').disabled=ph>=L[cur].p.length-1;
+let lyK='';
+function lyrics(){let id=L[cur].id,l=ph;if(cur===-1){const k=L[-1].keys[ph].split('|');id=k[0];l=+k[1]}
+  const box=$('ly'),t=TX[id]?.[l],w=WEB[id];if(!t){const k='w'+id;if(k!==lyK){lyK=k;box.innerHTML=w?'Songtext: '+w.map(q=>`<a target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(q+' Songtext')}">${esc(q)}</a>`).join(''):''}return}
+  const S=syl(t);let a=act;while(a>0&&S[a]&&!S[a].x)a--;const k=id+l+'.'+a;if(k===lyK)return;lyK=k;box.style.fontSize=Math.max(13,Math.min(18,(box.clientWidth||330)/t.length*1.75))+'px';
+  // Wortende erst nach gehaltenen Silben
+  box.innerHTML=S.map((q,i)=>{let e=q.x&&q.end;return q.x?(i===a?`<b>${esc(q.x)}</b>`:esc(q.x))+(e?' ':''):''}).join('')}
+function score(){if(!L[cur].p)return;lyrics();const N=parse(L[cur].p[ph]);const S=$('score'),k=zoom(),W=(S.clientWidth||340)/k;S.setAttribute('height',Math.round(232*k));S.setAttribute('viewBox',`0 0 ${W} 232`);S.innerHTML=sheet(N,W,marks,act);$('score').setAttribute('fill','currentColor');$('pn').textContent=cur===-1?L[-1].src[ph]:L[cur].sec?`${L[cur].sec[ph]} ${ph+1}/${L[cur].p.length}`:`Zeile ${ph+1} von ${L[cur].p.length}`;$('pp').disabled=!ph;$('nx').disabled=ph>=L[cur].p.length-1;
   neck(N[act<0?0:act])}
 
 // Rückmeldung
