@@ -212,7 +212,25 @@ class Ear{
   constructor(){this.reset()}
   reset(){this.h=[];this.fl=0;this.rf=0;this.last=-9;this.p=null;this.lv=0}
   // want = erwarteter Ton (darf fehlen); liefert {midi|chord,t}, sobald ein Anschlag erkannt ist
+  // Richtige Töne gehen sofort durch. Alles andere muss sich erst bestätigen:
+  // Eine Saite klingt mit fester Tonhöhe nach, Klappern verklingt sofort und Stimmen gleiten.
   push(b,sr,t,kind,want){
+    const x=this.hear(b,sr,t,kind,want);
+    if(x){const hit=want&&same(want,x),lim=this.ref?this.ref*(hit?.08:.15):0;
+      if(x.lev<lim)return null;
+      if(hit){this.q=null;this.rs=[...(this.rs||[]),x.lev].slice(-7);this.ref=[...this.rs].sort((a,b)=>a-b)[this.rs.length>>1];return x}
+      this.q={x,s:t,n:0,y:0,e0:x.lev,c:[]};return null}
+    const q=this.q;if(!q)return null;
+    // kommt schon der nächste Anschlag, zählt, was bis dahin zu hören war
+    const cut=this.p&&this.p.s>q.s;if(cut&&t-q.s<.07){this.q=null;return null}
+    if(kind=='chord'){if(t-q.s<.18&&!cut)return null;this.q=null;const c=chord(b,sr),lev=Object.values(c.e).reduce((a,v)=>a+v,0);
+      return lev>.5*q.e0&&c.name===q.x.chord?{...q.x,e:c.e}:null}
+    q.n++;const f=yin(b,sr),y=f?69+12*Math.log2(f/440):0;if(y&&Math.abs(y-q.x.midi)<.6){q.y++;q.c.push(y)}
+    if(t-q.s<.16&&!cut)return null;this.q=null;
+    const m=q.x.midi,lev=Math.max(goe(b,sr,hz(m),4096),goe(b,sr,hz(m+12),4096)),c=q.c.sort((a,b)=>a-b);
+    return lev>.5*q.e0&&q.y>=.6*q.n&&c.length>1&&c[c.length-1]-c[0]<.3?q.x:null}
+  // hört auf Anschläge: want = erwarteter Ton (darf fehlen)
+  hear(b,sr,t,kind,want){
     let s=0;for(let i=b.length-512;i<b.length;i++)s+=b[i]*b[i];const q=this.lv=Math.sqrt(s/512);this.rf=this.rf?Math.min(this.rf*1.003,this.rf*.9+q*.1):q;
     const e=BAND.map(m=>goe(b,sr,hz(m),2048)),sum=e.reduce((a,x)=>a+x,0);
     // Grundrauschen: folgt sofort nach unten, langsam nach oben
@@ -223,7 +241,7 @@ class Ear{
       const low=Math.min(...old.map(x=>x.q)),again=q>low*1.6+1.2*this.rf+.0003;
       if((again||up>.25*ref+1.2*this.fl+.00001)&&t-this.last>(kind=='chord'?.34:.2)){this.last=t;this.p={t:t-.012,s:t,pre:kind=='chord'?null:spec(b.subarray(0,b.length-1700),sr,4096),v:{},n:0}}}
     const p=this.p;if(!p)return null;const dt=t-p.s;
-    if(kind=='chord'){if(dt<.2)return null;const c=chord(b,sr);if(!c.name&&dt<.38)return null;this.p=null;const E=Object.values(c.e).sort((x,y)=>x-y);if(E[E.length-1]<4.5*E[E.length>>1])return null;return{chord:c.name,e:c.e,t:p.t}}
+    if(kind=='chord'){if(dt<.2)return null;const c=chord(b,sr);if(!c.name&&dt<.38)return null;this.p=null;const E=Object.values(c.e).sort((x,y)=>x-y);if(E[E.length-1]<4.5*E[E.length>>1])return null;return{chord:c.name,e:c.e,t:p.t,lev:Object.values(c.e).reduce((a,v)=>a+v,0)}}
     if(dt<.075)return null;
     const a=spec(b,sr,4096),inc=m=>Math.max(0,(a[m]||0)-.85*(p.pre[m]||0)),sc=m=>inc(m)+.5*inc(m+12)+.25*inc(m+19),peak=m=>sc(m)>=sc(m-1)&&sc(m)>=sc(m+1);let bm=0,bv=0,w=1;
     for(let m=59;m<=75;m++){const v=sc(m);if(v>bv&&peak(m)){bv=v;bm=m}}
@@ -239,7 +257,7 @@ class Ear{
     if(p.n>=6&&sure>.85||dt>.17&&p.n>=4&&sure>.6||dt>.3){this.p=null;
       // letzte Prüfung: entweder klare Tonhöhe oder ein deutlicher, neuer Gipfel über dem Rest des Spektrums
       if(!top)return null;const m=+top,pk=[m,m+12,m+19].sort((x,y)=>inc(y)-inc(x))[0],mid=BAND.map(k=>a[k]).sort((x,y)=>x-y)[BAND.length>>1];
-      return p.y||sure>.85&&inc(pk)>.35*a[pk]&&a[pk]>6*mid?{midi:m,t:p.t}:null}
+      return p.y||sure>.85&&inc(pk)>.35*a[pk]&&a[pk]>6*mid?{midi:m,t:p.t,lev:Math.max(a[m],a[m+12])}:null}
     return null
   }
 }
@@ -411,7 +429,7 @@ let done={},prof=null,me={};
 const save=()=>{if(prof)store('p.'+prof.id,me)};
 const today=(d=0)=>{const x=new Date();x.setDate(x.getDate()-d);return x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate()};
 const trk=(l,bad)=>{const k=cur===-1?L[-1].keys[l]:L[cur].id+'|'+l;let v=me.wk[k]||0;v=bad?Math.min(6,v+1):v*.5;if(v<.4)delete me.wk[k];else me.wk[k]=v;save()};
-let kind=null;
+let kind=null,aim;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let ctx,an,an2,buf,stream,mute=0,cur=1,ph=0,mode='step',tok=0,on=false,marks=[],act=-1,onNote=null,onPitch=null,fails=0;
 const ear=new Ear(),cache={};
@@ -430,7 +448,7 @@ const noMic=['Kein Mikrofon','Erlaube das Mikrofon und tippe noch einmal. Es kla
 function micOff(){stream?.getTracks().forEach(t=>t.stop());stream=null;$('mic').hidden=true;onNote=onPitch=null}
 function loop(){if(!stream)return;requestAnimationFrame(loop);(on&&mode==='beat'?an2:an).getFloatTimeDomainData(buf);const t=ctx.currentTime;
   if(onPitch)onPitch(t<mute?null:yin(buf,ctx.sampleRate,120,900),t);
-  const r=ear.push(buf,ctx.sampleRate,t,kind||(L[cur].p&&parse(L[cur].p[ph])[0].ch?'chord':'note'),on&&act>=0&&L[cur].p?parse(L[cur].p[ph])[act]:undefined);
+  const r=ear.push(buf,ctx.sampleRate,t,kind||(L[cur].p&&parse(L[cur].p[ph])[0].ch?'chord':'note'),kind?aim:on&&act>=0&&L[cur].p?parse(L[cur].p[ph])[act]:undefined);
   $('lv').style.width=Math.min(100,Math.sqrt(ear.lv)*220)+'%';
   if(r&&onNote&&r.t>mute)onNote(r)}
 function say(h,s='',c=''){const m=$('msg');m.className=c;m.innerHTML='<b></b><span></span>';m.children[0].textContent=h;m.children[1].textContent=s}
@@ -648,10 +666,10 @@ function swR(t){tok++;on=false;onNote=null;kind=null;$('sgo').textContent='Start
 const swC=()=>{if($('sa').value===$('sb').value)$('sb').value=$('sa').value==='C'?'Am':'C';me.pair=pair().join(' ');save();swR('Bereit? Greif schon mal den ersten Akkord.')};
 $('sa').onchange=$('sb').onchange=swC;$('sp').onclick=e=>{const v=e.target.dataset.v;if(v){[$('sa').value,$('sb').value]=v.split(' ');swC()}};$('swp').onclick=swap;
 $('sgo').onclick=async()=>{if(on)return swR('Abgebrochen. Tippe auf Start, wenn du bereit bist.');const T=++tok;on=true;mode='step';$('sgo').textContent='Stopp';$('sa').disabled=$('sb').disabled=true;$('sc').textContent=0;
-  if(!await mic()){if(T===tok)swR(noMic.join('. '));return}kind='chord';
+  if(!await mic()){if(T===tok)swR(noMic.join('. '));return}kind='chord';aim={ch:pair()[0]};
   for(let i=3;i;i--){if(T!==tok)return;$('sm').textContent=`Es geht los in ${i}`;await sleep(800)}if(T!==tok)return;
   let n=-1,w=0;const t0=Date.now(),p=pair();$('sm').textContent=`Spiel ${p[0]}`;
-  onNote=x=>{if(x.chord===p[w]){n++;w=1-w;$('sc').textContent=n;$('sm').textContent=`Jetzt ${p[w]}`;swS(w)}};
+  onNote=x=>{if(x.chord===p[w]){n++;w=1-w;aim={ch:p[w]};$('sc').textContent=n;$('sm').textContent=`Jetzt ${p[w]}`;swS(w)}};
   while(T===tok){const l=60-(Date.now()-t0)/1000;$('st').textContent=Math.max(0,Math.ceil(l));if(l<=0)break;await sleep(100)}
   if(T!==tok)return;n=Math.max(0,n);const best=me.swap[pk()]||0,neu=n>best;if(neu)me.swap[pk()]=n;did();swR(neu?`${n} Wechsel, neuer Rekord!`:`${n} Wechsel. Dein Rekord ist ${best}.`);$('sc').textContent=n;$('st').textContent=0};
 $('pb').onclick=()=>{const p=cur;from='';cur=p;ph=0;passed={};practice('beat')};
